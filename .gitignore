@@ -1,0 +1,119 @@
+# -----------------------
+# Node dependencies
+# -----------------------
+**/node_modules/
+
+# -----------------------
+# Logs
+# -----------------------
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# -----------------------
+# Build outputs (React)
+# -----------------------
+frontend/build/
+
+# -----------------------
+# Environment files
+# -----------------------
+.env
+.env.local
+.env.*.local
+
+# -----------------------
+# System files
+# -----------------------
+.DS_Store
+Thumbs.db
+
+# -----------------------
+# Editor/IDE settings
+# -----------------------
+.vscode/
+.idea/
+*.sublime-workspace
+*.code-workspace
+
+# -----------------------
+# Docker volumes (optional)
+# -----------------------
+*.pid
+
+
+# .gitignore
+node_modules/
+build/
+.env
+.venv
+frontend/node_modules/
+frontend/build/
+backend/node_modules/
+logs/
+repos/
+dist/
+*.pyc
+*.pem
+artifacts/
+*.wav
+*.mp4
+app/backend/
+**/license.json
+# -----------------------
+# Local runtime data / secrets (licensing, models, agent outputs)
+# -----------------------
+*.env
+!.env.example
+!**/.env.example
+portal/backend/data/
+app/license_service/data/
+**/last_run.dat
+models/
+modules/AI-agents/listener_agent/transcript.json
+modules/AI-agents/listener_agent/listener_metrics.json
+modules/AI-agents/decision_agent/decision_output.json
+modules/AI-agents/decision_agent/payloads.json
+
+# -----------------------
+# Python
+# -----------------------
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# -----------------------
+# Build outputs / packaged apps
+# -----------------------
+dist/
+app/dist/
+app/backend/
+artifacts/
+app/frontend/build/
+
+# -----------------------
+# Local models, keys and data (never commit)
+# -----------------------
+models/
+app/license_service/keys/
+app/license_service/data/
+modules/AI-agents/listener_agent/transcript.json
+modules/AI-agents/listener_agent/listener_metrics.json
+
+# -----------------------
+# Large third-party / built binaries (fetch or build locally, see README)
+# -----------------------
+*.exe
+*.wav
+*.pem
+
+# Keep example env files
+!.env.example
+!**/.env.example
+
+# Legacy speech model (not used by the current faster-whisper pipeline)
+modules/AI-agents/listener_agent/vosk-model-*/

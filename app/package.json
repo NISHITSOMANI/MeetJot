@@ -1,0 +1,72 @@
+{
+  "name": "meet-jot",
+  "version": "1.0.0",
+  "main": "main.js",
+  "description": "Meetjot",
+  "author": "Team Cognition <utsavamistry30@gmail.com>",
+  "scripts": {
+    "postinstall": "cd frontend && npm install",
+    "build-client": "cd frontend && npm run build",
+    "start": "npm run build-client && electron .",
+    "dev": "npm run build-client && electron . --dev",
+    "start-dev": "electron . --dev",
+    "dist": "npm run build-client && electron-builder --win"
+  },
+  "build": {
+    "appId": "MeetJot",
+    "productName": "MeetJot",
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "process_recording.js",
+      "package.json",
+      "node_modules/**/*",
+      "!frontend/build/**/*",
+      "!assets/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "backend/bin/meetjot-backend-service.exe",
+        "to": "backend/meetjot-backend-service.exe"
+      },
+      {
+        "from": "frontend/build",
+        "to": "backend/static"
+      },
+      {
+        "from": "assets",
+        "to": "assets",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis",
+      "icon": "assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "MeetJot",
+      "deleteAppDataOnUninstall": true,
+      "runAfterFinish": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "installerHeaderIcon": "assets/icon.ico"
+    }
+  },
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.13.3",
+    "wait-on": "^7.0.0"
+  },
+  "dependencies": {
+    "dotenv": "^17.3.1"
+  }
+}

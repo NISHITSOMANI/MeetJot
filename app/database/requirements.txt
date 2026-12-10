@@ -1,0 +1,8 @@
+# Database Module Dependencies
+# SQLite database for storing meeting records
+
+# Database ORM
+sqlalchemy>=2.0.0
+
+# Utilities
+python-dateutil>=2.8.0

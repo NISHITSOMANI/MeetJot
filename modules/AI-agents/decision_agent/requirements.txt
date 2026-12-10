@@ -1,0 +1,5 @@
+# Decision agent: Ollama HTTP client + date normalisation (no spaCy/torch needed)
+httpx>=0.27
+dateparser>=1.2.0
+tzdata>=2024.1    # IANA zones for zoneinfo on Windows
+pytest>=7.4

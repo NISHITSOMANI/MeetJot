@@ -1,0 +1,155 @@
+{
+  "schema_version": 2,
+  "meeting": {
+    "job_id": "20261206-100000-e2e001",
+    "session_name": "Sprint sync (e2e test)",
+    "started_at": "2026-12-06T10:00:00+05:30",
+    "timezone": "Asia/Kolkata"
+  },
+  "extraction_method": "llm",
+  "model": "qwen2.5:3b-instruct",
+  "meeting_summary": {
+    "overview": "The meeting discussed revenue growth and addressed issues with customer login problems, including a decision to postpone the mobile release.",
+    "key_points": [
+      "Revenue grew by 15% last quarter",
+      "Fix the password reset flow by Friday",
+      "Update the API docs by end of next week",
+      "Postpone the mobile release to March 15th",
+      "Mobile release postponed",
+      "Caching may be considered later"
+    ],
+    "decisions": [
+      "Postpone the mobile release"
+    ],
+    "open_questions": [],
+    "total_items": 4,
+    "by_route": {
+      "jira": 2,
+      "calendar": 1,
+      "summary_only": 1
+    }
+  },
+  "extracted_items": [
+    {
+      "id": "item-1",
+      "type": "task",
+      "title": "Fix the password reset flow",
+      "text": "Fix the password reset flow",
+      "description": "Requested by Nishit during the meeting.",
+      "owner": "Priya",
+      "due": {
+        "text": "by Friday",
+        "iso": "2026-12-11T17:00:00+05:30",
+        "all_day": true
+      },
+      "event": null,
+      "commitment": "requested",
+      "priority": "Medium",
+      "route": "jira",
+      "confidence": "high",
+      "confidence_score": 0.958,
+      "evidence": [
+        {
+          "segment_id": "u0006",
+          "quote": "Priya, can you fix the password reset flow by Friday?",
+          "speaker": "Nishit",
+          "start": 28.76
+        }
+      ],
+      "speaker": "Nishit",
+      "timestamp": 28.76
+    },
+    {
+      "id": "item-2",
+      "type": "task",
+      "title": "Update the API docs",
+      "text": "Update the API docs",
+      "description": "Nishit committed to this during the meeting.",
+      "owner": "Nishit",
+      "due": {
+        "text": "end of next week",
+        "iso": "2026-12-18T17:00:00+05:30",
+        "all_day": true
+      },
+      "event": null,
+      "commitment": "committed",
+      "priority": "Medium",
+      "route": "jira",
+      "confidence": "high",
+      "confidence_score": 0.963,
+      "evidence": [
+        {
+          "segment_id": "u0009",
+          "quote": "I'll update the API docs by end of next week.",
+          "speaker": "Nishit",
+          "start": 38.05
+        }
+      ],
+      "speaker": "Nishit",
+      "timestamp": 38.05
+    },
+    {
+      "id": "item-3",
+      "type": "decision",
+      "title": "Postpone the mobile release",
+      "text": "Postpone the mobile release",
+      "description": "Decision recorded during the meeting (stated by Nishit).",
+      "owner": null,
+      "due": null,
+      "event": null,
+      "commitment": "committed",
+      "priority": "Medium",
+      "route": "summary_only",
+      "confidence": "high",
+      "confidence_score": 0.954,
+      "evidence": [
+        {
+          "segment_id": "u0011",
+          "quote": "we decided to postpone the mobile release to March 15th.",
+          "speaker": "Nishit",
+          "start": 49.36
+        }
+      ],
+      "speaker": "Nishit",
+      "timestamp": 49.36
+    },
+    {
+      "id": "item-4",
+      "type": "event",
+      "title": "Follow-up call",
+      "text": "Follow-up call",
+      "description": "Meeting proposed by Nishit.",
+      "owner": null,
+      "due": null,
+      "event": {
+        "text": "next Tuesday at 3pm",
+        "start_iso": "2026-12-08T15:00:00+05:30",
+        "end_iso": "2026-12-08T15:30:00+05:30",
+        "duration_min": 30,
+        "date": "2026-12-08"
+      },
+      "commitment": "proposed",
+      "priority": "Medium",
+      "route": "calendar",
+      "confidence": "high",
+      "confidence_score": 0.903,
+      "evidence": [
+        {
+          "segment_id": "u0013",
+          "quote": "Let's have a follow-up call next Tuesday at 3pm to review progress.",
+          "speaker": "Nishit",
+          "start": 61.95
+        }
+      ],
+      "speaker": "Nishit",
+      "timestamp": 61.95
+    }
+  ],
+  "warnings": [
+    "1 candidate item(s) rejected (ungrounded, negated or hypothetical)"
+  ],
+  "processing": {
+    "seconds": 123.9,
+    "llm_calls": 2
+  }
+}

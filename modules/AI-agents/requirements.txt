@@ -1,0 +1,12 @@
+# MeetJot AI pipeline (listener + decision agent)
+faster-whisper>=1.2.0
+ctranslate2>=4.6.0
+av>=12.0
+onnxruntime>=1.17
+numpy>=1.24
+dateparser>=1.2.0
+tzdata>=2024.1
+httpx>=0.27
+pytest>=7.4
+# Local LLM: Ollama (https://ollama.com) with `ollama pull qwen2.5:3b-instruct`
+# ASR model (offline): CTranslate2 faster-whisper-small.en in <repo>/models/faster-whisper-small.en

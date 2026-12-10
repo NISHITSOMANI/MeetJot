@@ -1,0 +1,8 @@
+fastapi==0.111.1
+uvicorn[standard]==0.32.0
+pydantic==2.10.3
+cryptography==43.0.1
+sounddevice>=0.4.6
+soundfile>=0.12.1
+numpy>=1.26.4
+soundcard>=0.4.2
