@@ -87,8 +87,6 @@ A full-stack web application for license management.
     ollama pull qwen2.5:3b-instruct
     ```
 
-    **ffmpeg**: binaries are not stored in the repo. Place `ffmpeg.exe` in `modules/AI-agents/listener_agent/bin/` (download from [ffmpeg.org](https://ffmpeg.org/download.html)).
-
 3.  **Node dependencies and run**:
     ```bash
     cd app
@@ -97,7 +95,28 @@ A full-stack web application for license management.
     ```
     On startup the app checks the Python environment and logs problems to `%APPDATA%\meet-jot\startup_debug.log` (tray → Open Logs).
 
-### Portal Setup
+### Windows installer and releases
+
+Every push to `main` that changes `app/`, `modules/` or the build scripts runs
+[`.github/workflows/release.yml`](.github/workflows/release.yml). It builds a self-contained
+installer (bundled Python 3.11, the AI agents and the Whisper model), smoke-tests it, and
+publishes it as the latest GitHub Release. The portal's Download button always serves
+`https://github.com/NISHITSOMANI/MeetJot/releases/latest/download/MeetJot-Setup.exe`.
+
+- Build locally: `python scripts/build_installer.py --version 1.0.0` → `app/dist/MeetJot-Setup.exe`
+- Test a build: `python scripts/smoke_test_installer.py app/dist/win-unpacked/resources`
+- Ollama is not bundled: the app shows an "Install Ollama" notice and downloads `qwen2.5:3b-instruct` once Ollama is installed.
+- Google Calendar in installed builds needs the repository secrets `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (a Google OAuth "Desktop app" client).
+
+### Portal deployment (Vercel)
+
+The portal (React site + FastAPI backend) is one Vercel project, `meet-jot`, with root directory
+`portal/`: the site is served from `/` and the backend from `/api` (see [`portal/vercel.json`](portal/vercel.json)
+and [`portal/api/index.py`](portal/api/index.py)). Pushes to `main` that change `portal/` redeploy it.
+Production environment variables: `MONGODB_URI` (or `MONGO_URI`), `PRIVATE_KEY_PEM` (license signing key
+matching the public key in `app/license_service/crypto_utils.py`), `SMTP_USER`, `SMTP_PASSWORD`.
+
+### Portal Setup (local development)
 
 1.  **Backend**:
     ```bash

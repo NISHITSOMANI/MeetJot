@@ -1,0 +1,86 @@
+# Builds the Windows installer and publishes it as the latest GitHub Release.
+# The portal's Download button links to
+#   https://github.com/NISHITSOMANI/MeetJot/releases/latest/download/MeetJot-Setup.exe
+# so every push to main that changes the desktop app updates what users download.
+name: Release desktop app
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "modules/**"
+      - "scripts/build_installer.py"
+      - "scripts/smoke_test_installer.py"
+      - ".github/workflows/release.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-desktop
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      VERSION: 1.0.${{ github.run_number }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            app/frontend/package-lock.json
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Decision agent tests
+        run: |
+          python -m pip install --disable-pip-version-check -r modules/AI-agents/decision_agent/requirements.txt
+          python -m pytest modules/AI-agents/decision_agent/tests -q
+
+      - name: Cache Whisper model
+        uses: actions/cache@v4
+        with:
+          path: models/faster-whisper-small.en
+          key: faster-whisper-small.en-v1
+
+      - name: Cache Python runtime
+        uses: actions/cache@v4
+        with:
+          path: build/python-runtime
+          key: python-runtime-${{ hashFiles('app/requirements-runtime.txt', 'scripts/build_installer.py') }}
+
+      - name: Build installer
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: python scripts/build_installer.py --version $env:VERSION
+
+      - name: Smoke-test the built app
+        run: python scripts/smoke_test_installer.py app/dist/win-unpacked/resources
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          TAG="v$VERSION"
+          SUBJECT="$(git log -1 --pretty=%s)"
+          NOTES="Built from ${GITHUB_SHA::7}: ${SUBJECT}
+
+          Download: https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/MeetJot-Setup.exe"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" app/dist/MeetJot-Setup.exe --clobber
+          else
+            gh release create "$TAG" app/dist/MeetJot-Setup.exe --title "MeetJot $VERSION" --notes "$NOTES" --latest
+          fi
