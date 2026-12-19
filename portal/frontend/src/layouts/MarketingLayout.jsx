@@ -41,12 +41,8 @@ export default function MarketingLayout({ theme, onToggleTheme, downloadUrl, met
 
     function confirmDownload() {
         setIsModalOpen(false);
-        if (typeof window !== 'undefined') {
-            const baseUrl = window.location.origin.includes('localhost')
-                ? 'http://localhost:9100/api/download/installer'
-                : 'https://meetjot.onrender.com/api/download/installer';
-
-            window.location.href = `${baseUrl}?os=${selectedDownloadPlatform}`;
+        if (typeof window !== 'undefined' && downloadUrl) {
+            window.location.href = downloadUrl;
         }
         setSelectedDownloadPlatform(null);
     }
@@ -166,7 +162,7 @@ export default function MarketingLayout({ theme, onToggleTheme, downloadUrl, met
                         <Link to="/plans">Pricing</Link>
                         <Link to="/about">About</Link>
                         <a href="mailto:contact@meetapp.dev">Contact</a>
-                        <a href="https://github.com/yourrepo" target="_blank" rel="noreferrer">GitHub</a>
+                        <a href="https://github.com/NISHITSOMANI/MeetJot" target="_blank" rel="noreferrer">GitHub</a>
                     </div>
                 </div>
             </footer>
@@ -179,7 +175,7 @@ export default function MarketingLayout({ theme, onToggleTheme, downloadUrl, met
                                 Confirm Download
                             </h3>
                             <p style={{ color: 'var(--text-secondary)', marginBottom: '1.5rem' }}>
-                                You are downloading MeetJot version <strong>{metadata.version}</strong> for <span style={{ textTransform: 'capitalize' }}>{selectedDownloadPlatform}</span>. This build requires an activation key after installation.
+                                You are downloading MeetJot version <strong>{metadata.version}</strong> for Windows (64-bit). After installing, activate it with a license from the portal.
                             </p>
                             <p style={{ color: 'var(--text-tertiary)', fontSize: '0.9375rem', marginBottom: '2rem' }}>
                                 By continuing, you agree to the <Link to="/terms" style={{ color: 'var(--primary)', fontWeight: '500' }}>Terms of Use</Link> and understand the <Link to="/licensing" style={{ color: 'var(--primary)', fontWeight: '500' }}>licensing requirements</Link>.

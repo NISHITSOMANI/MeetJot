@@ -1,35 +1,25 @@
 import { config } from '../config';
 
 export const API_BASE = config.API_BASE_URL;
-export const DOWNLOAD_URLS = {
-    windows: `${API_BASE}/api/download/installer?os=windows`,
-    mac: `${API_BASE}/api/download/installer?os=mac`,
-    linux: `${API_BASE}/api/download/installer?os=linux`,
-};
-// Backward compatibility for existing imports in App.jsx
-export const DOWNLOAD_URL = DOWNLOAD_URLS.windows;
 
+// Installers are published as GitHub Releases by .github/workflows/release.yml on every
+// push to main that changes the app. This link always serves the newest one.
+export const GITHUB_REPO = 'NISHITSOMANI/MeetJot';
+export const INSTALLER_ASSET = 'MeetJot-Setup.exe';
+export const LATEST_INSTALLER_URL = `https://github.com/${GITHUB_REPO}/releases/latest/download/${INSTALLER_ASSET}`;
+export const DOWNLOAD_URL = config.INSTALLER_URL || LATEST_INSTALLER_URL;
+
+// Fallback shown until the latest release details load (hooks/useLatestRelease.js).
 export const DOWNLOAD_METADATA = {
-    version: '0.1.0',
-    releaseDate: 'January 9, 2026',
+    version: 'latest',
+    releaseDate: 'Latest release',
+    releaseUrl: `https://github.com/${GITHUB_REPO}/releases/latest`,
     platforms: {
         windows: {
-            size: '~15 MB',
-            sha256: 'To be calculated',
-            os: 'Windows 10+ (64-bit)',
+            size: 'about 1 GB',
+            sha256: 'Listed on the GitHub release page',
+            os: 'Windows 10/11 (64-bit)',
             icon: 'fa-windows'
-        },
-        mac: {
-            size: '~18 MB',
-            sha256: 'To be calculated',
-            os: 'macOS 12+ (Universal)',
-            icon: 'fa-apple'
-        },
-        linux: {
-            size: '~20 MB',
-            sha256: 'To be calculated',
-            os: 'Ubuntu 20.04+ / Debian',
-            icon: 'fa-linux'
         }
     }
 };

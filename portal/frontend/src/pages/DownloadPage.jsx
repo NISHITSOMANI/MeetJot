@@ -1,21 +1,14 @@
-import { useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import AppIcon3D from '../assets/3d-app-icon.png';
 
-const PLATFORMS = [
-    { id: 'windows', label: 'Windows', icon: 'fa-windows' },
-    { id: 'mac', label: 'macOS', icon: 'fa-apple' },
-    { id: 'linux', label: 'Linux', icon: 'fa-linux' },
-];
-
+// MeetJot is built for Windows only (see scripts/build_installer.py).
 export default function DownloadPage() {
     const { openDownload, metadata } = useOutletContext();
-    const [selectedPlatform, setSelectedPlatform] = useState('windows');
-    const { version, releaseDate, platforms } = metadata;
-    const currentPlatformData = platforms[selectedPlatform];
+    const { version, releaseDate, platforms, releaseUrl } = metadata;
+    const currentPlatformData = platforms.windows;
 
     const handleDownload = () => {
-        openDownload(selectedPlatform);
+        openDownload('windows');
     };
 
     return (
@@ -39,39 +32,6 @@ export default function DownloadPage() {
                 <p className="section-subtitle" style={{ margin: '0 auto var(--space-8)' }}>
                     Secure, privacy-first meeting intelligence for your desktop.
                 </p>
-
-                {/* OS Switcher */}
-                <div style={{
-                    display: 'inline-flex',
-                    background: 'var(--bg-muted)',
-                    padding: '4px',
-                    borderRadius: '12px',
-                    marginBottom: 'var(--space-6)'
-                }}>
-                    {PLATFORMS.map(platform => (
-                        <button
-                            key={platform.id}
-                            onClick={() => setSelectedPlatform(platform.id)}
-                            style={{
-                                padding: '8px 16px',
-                                borderRadius: '8px',
-                                border: 'none',
-                                background: selectedPlatform === platform.id ? 'var(--bg-main)' : 'transparent',
-                                color: selectedPlatform === platform.id ? 'var(--text-primary)' : 'var(--text-secondary)',
-                                boxShadow: selectedPlatform === platform.id ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
-                                fontWeight: '500',
-                                cursor: 'pointer',
-                                transition: 'all 0.2s',
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '8px'
-                            }}
-                        >
-                            <i className={`fa-brands ${platform.icon}`}></i>
-                            {platform.label}
-                        </button>
-                    ))}
-                </div>
 
                 <div style={{
                     background: 'var(--bg-tertiary)',
@@ -132,8 +92,8 @@ export default function DownloadPage() {
                         gap: '12px'
                     }}
                 >
-                    <i className={`fa-brands ${PLATFORMS.find(p => p.id === selectedPlatform).icon}`}></i>
-                    Download for {PLATFORMS.find(p => p.id === selectedPlatform).label}
+                    <i className="fa-brands fa-windows"></i>
+                    Download for Windows
                 </button>
 
                 <p style={{ fontSize: '0.9375rem', color: 'var(--text-tertiary)' }}>
@@ -156,9 +116,14 @@ export default function DownloadPage() {
                     <strong style={{ display: 'block', marginBottom: 'var(--space-2)', color: 'var(--text-primary)' }}>
                         Note:
                     </strong>
-                    {selectedPlatform === 'windows' && 'Windows may display an "Unknown Publisher" warning for unsigned builds. This is expected for hackathon releases.'}
-                    {selectedPlatform === 'mac' && 'For macOS, you may need to right-click and select "Open" to bypass Gatekeeper for unnotarized apps.'}
-                    {selectedPlatform === 'linux' && 'The AppImage is portable. Ensure you have given it permission to execute (chmod +x).'}
+                    This button always downloads the newest MeetJot build. Windows may show a SmartScreen
+                    warning because the installer is not code-signed yet: choose "More info", then "Run anyway".
+                    For the best AI results also install{' '}
+                    <a href="https://ollama.com/download/windows" target="_blank" rel="noreferrer" style={{ color: 'var(--primary)', fontWeight: '500' }}>Ollama</a>
+                    ; MeetJot downloads its AI model automatically.{' '}
+                    {releaseUrl && (
+                        <a href={releaseUrl} target="_blank" rel="noreferrer" style={{ color: 'var(--primary)', fontWeight: '500' }}>Release notes</a>
+                    )}
                 </div>
             </div>
         </section>

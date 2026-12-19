@@ -2,7 +2,7 @@ import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 const { ipcRenderer } = window.require ? window.require('electron') : { on: () => { }, removeListener: () => { } };
 import { useTheme } from './hooks/useTheme';
-import { DOWNLOAD_URL, DOWNLOAD_METADATA } from './utils/constants';
+import { useLatestRelease } from './hooks/useLatestRelease';
 
 import MarketingLayout from './layouts/MarketingLayout';
 import LandingPage from './pages/LandingPage';
@@ -17,6 +17,7 @@ import PortalPage from './pages/PortalPage';
 export default function App() {
     const [theme, toggleTheme] = useTheme();
     const navigate = useNavigate();
+    const release = useLatestRelease();
 
     useEffect(() => {
         if (!ipcRenderer || !ipcRenderer.on) return;
@@ -31,7 +32,7 @@ export default function App() {
 
     return (
         <Routes>
-            <Route element={<MarketingLayout theme={theme} onToggleTheme={toggleTheme} downloadUrl={DOWNLOAD_URL} metadata={DOWNLOAD_METADATA} />}>
+            <Route element={<MarketingLayout theme={theme} onToggleTheme={toggleTheme} downloadUrl={release.downloadUrl} metadata={release} />}>
                 <Route index element={<LandingPage />} />
                 <Route path="plans" element={<PlansPage />} />
                 <Route path="download" element={<DownloadPage />} />
