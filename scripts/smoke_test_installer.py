@@ -3,7 +3,8 @@
     python scripts/smoke_test_installer.py app/dist/win-unpacked/resources
 
 Checks, using only what ships in the installer:
-  1. speech-to-text: a sentence spoken by Windows text-to-speech -> listener agent
+  1. speech-to-text: scripts/fixtures/smoke_speech.wav (recorded with Windows text-to-speech;
+     GitHub's runners have no voices) -> listener agent
   2. decision agent (rule-based mode, no Ollama needed) -> extracted items
   3. payload converter -> Jira/Calendar payloads
   4. local license service starts and answers /health and /license/status
@@ -21,6 +22,7 @@ import time
 import urllib.request
 from pathlib import Path
 
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "smoke_speech.wav"
 SENTENCE = ("Priya, please fix the login bug by Friday. "
             "We decided to move the release to next month. "
             "Let's have a follow-up meeting next Tuesday at 3 PM.")
@@ -76,10 +78,9 @@ def main() -> int:
         return r
 
     # 1. speech-to-text
-    wav = work / "mic.wav"
-    spoken = tts_wav(wav)
-    if not spoken:
-        fail("could not synthesize test speech with Windows text-to-speech")
+    wav = FIXTURE if FIXTURE.exists() else work / "mic.wav"
+    if wav != FIXTURE and not tts_wav(wav):
+        fail("no speech fixture and Windows text-to-speech is unavailable")
     meta = {"job_id": "smoke", "session_name": "Smoke test", "started_at": "2026-12-19T10:00:00+05:30",
             "timezone": "Asia/Kolkata", "user_name": "Tester", "mic_path": str(wav), "system_path": ""}
     (work / "meta.json").write_text(json.dumps(meta))

@@ -123,3 +123,4 @@ modules/AI-agents/listener_agent/vosk-model-*/
 
 # Installer build (scripts/build_installer.py)
 app/build-config.json
+!scripts/fixtures/smoke_speech.wav
