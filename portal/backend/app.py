@@ -54,8 +54,12 @@ from . import database as db
 
 ensure_keys()
 
-# Initialize database connection and tables
-db.init_db()
+# Initialize database indexes. If the database is unreachable at startup, keep serving:
+# routes that need it fail per request, and /health still answers.
+try:
+    db.init_db()
+except Exception as exc:  # pragma: no cover - depends on the environment
+    print(f"[db] init_db failed at startup: {exc}")
 
 # Base directory for downloads
 DOWNLOADS_DIR = Path(__file__).parent / "downloads"

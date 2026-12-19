@@ -9,9 +9,9 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 if __package__ in {None, ""}:  # Support running as "python keygen.py"
     sys.path.append(str(Path(__file__).resolve().parent))
-    from config import PRIVATE_KEY_PATH, is_production  # type: ignore
+    from config import PRIVATE_KEY_PATH, is_production, read_private_key_bytes  # type: ignore
 else:
-    from .config import PRIVATE_KEY_PATH, is_production
+    from .config import PRIVATE_KEY_PATH, is_production, read_private_key_bytes
 
 PUBLIC_KEY_TARGET = Path(__file__).resolve().parents[2] / "app" / "license_service" / "keys" / "public_key.pem"
 
@@ -60,19 +60,20 @@ def ensure_keys() -> None:
     fatal: silently generating a new key would make every issued license token
     unverifiable by the desktop app's embedded public key.
     """
-    if PRIVATE_KEY_PATH.exists():
-        private_key = serialization.load_pem_private_key(PRIVATE_KEY_PATH.read_bytes(), password=None)
-        if not PUBLIC_KEY_TARGET.exists():
+    pem = read_private_key_bytes()
+    if pem is not None:
+        private_key = serialization.load_pem_private_key(pem, password=None)
+        if not is_production() and not PUBLIC_KEY_TARGET.exists():
             _copy_public_key(private_key)  # type: ignore[arg-type]
-        print(f"[keygen] license signing key loaded from {PRIVATE_KEY_PATH}; "
+        print("[keygen] license signing key loaded; "
               f"public key sha256={public_key_fingerprint(private_key)}")  # type: ignore[arg-type]
         return
 
     if is_production():
         raise SigningKeyMissingError(
             f"License signing key not found at {PRIVATE_KEY_PATH}. Refusing to start in production "
-            "(a new key would invalidate every license). Mount the key as /etc/secrets/private_key.pem "
-            "or set PRIVATE_KEY_PATH."
+            "(a new key would invalidate every license). Set PRIVATE_KEY_PEM to the key's PEM text, "
+            "mount it as /etc/secrets/private_key.pem, or set PRIVATE_KEY_PATH."
         )
 
     print(f"[keygen] WARNING: no signing key at {PRIVATE_KEY_PATH}; generating a DEV key. Tokens signed "

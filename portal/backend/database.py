@@ -22,11 +22,15 @@ from dotenv import load_dotenv
 load_dotenv(dotenv_path=Path(__file__).resolve().with_name('.env'))
 
 def _get_mongo_uri() -> str:
-    uri = os.getenv("MONGO_URI") or os.getenv("DATABASE_URL")
+    # MONGODB_URI is what the Vercel MongoDB Atlas integration sets
+    uri = os.getenv("MONGO_URI") or os.getenv("MONGODB_URI") or os.getenv("DATABASE_URL")
     if not uri:
         # Fallback for local dev if not set
         return "mongodb://localhost:27017/meetjot-db"
     return uri
+
+# Fail fast when the database is unreachable (serverless functions have a short time limit).
+SERVER_SELECTION_TIMEOUT_MS = int(os.getenv("MONGO_SERVER_SELECTION_TIMEOUT_MS", "8000"))
 
 _client: MongoClient | None = None
 _db = None
@@ -43,15 +47,16 @@ def get_db():
                 uri,
                 tls=True,
                 tlsCAFile=certifi.where(),
+                serverSelectionTimeoutMS=SERVER_SELECTION_TIMEOUT_MS,
             )
         else:
-            _client = MongoClient(uri)
+            _client = MongoClient(uri, serverSelectionTimeoutMS=SERVER_SELECTION_TIMEOUT_MS)
 
         # Verify connection
         # _client.admin.command('ping') 
         # Parse db name from URI or use default
-        db_name = uri.split("/")[-1].split("?")[0] or "meetjot-db"
-        _db = _client[db_name]
+        # Database named in the URI path, else "meetjot-db" (Atlas URIs often name none)
+        _db = _client.get_default_database(default=os.getenv("MONGO_DB_NAME") or "meetjot-db")
         return _db
     except Exception as e:
         print(f"[db] Connection error: {e}")

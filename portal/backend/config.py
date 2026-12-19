@@ -22,7 +22,12 @@ KEY_DIR = BASE_DIR / "keys"
 
 STATE_FILE = DATA_DIR / "state.json"
 
-# On Render, secrets are mounted at /etc/secrets. Use that path if it exists.
+# The license signing key, in order of preference:
+#   1. PRIVATE_KEY_PEM: the PEM text itself (Vercel and other hosts without secret files)
+#   2. PRIVATE_KEY_PATH: a path to the PEM file
+#   3. /etc/secrets/private_key.pem (Render secret file)
+#   4. ./keys/private_key.pem (local development)
+PRIVATE_KEY_PEM_ENV = "PRIVATE_KEY_PEM"
 RENDER_SECRET_KEY_PATH = Path("/etc/secrets/private_key.pem")
 if os.getenv("PRIVATE_KEY_PATH"):
     PRIVATE_KEY_PATH = Path(os.environ["PRIVATE_KEY_PATH"])
@@ -61,7 +66,32 @@ PASSWORD_RESET_RESEND_COOLDOWN_S = int(os.getenv("PASSWORD_RESET_RESEND_COOLDOWN
 
 def is_production() -> bool:
     env = (os.getenv("ENV") or os.getenv("APP_ENV") or "").strip().lower()
-    return env == "production" or bool(os.getenv("RENDER"))
+    return env == "production" or bool(os.getenv("RENDER")) or bool(os.getenv("VERCEL"))
+
+
+def private_key_pem_from_env() -> bytes | None:
+    """The signing key from PRIVATE_KEY_PEM, or None when it is not set.
+
+    Accepts the PEM text as is, with literal "\\n" instead of line breaks, or base64-encoded.
+    """
+    raw = (os.getenv(PRIVATE_KEY_PEM_ENV) or "").strip()
+    if not raw:
+        return None
+    if "-----BEGIN" not in raw:
+        import base64
+
+        raw = base64.b64decode(raw).decode("utf-8").strip()
+    return (raw.replace("\\n", "\n") + "\n").encode("utf-8")
+
+
+def read_private_key_bytes() -> bytes | None:
+    """PEM bytes of the license signing key, or None when no key is configured."""
+    pem = private_key_pem_from_env()
+    if pem is not None:
+        return pem
+    if PRIVATE_KEY_PATH.exists():
+        return PRIVATE_KEY_PATH.read_bytes()
+    return None
 
 
 PLAN_DURATIONS = {
@@ -75,8 +105,13 @@ PLAN_DURATIONS = {
 
 
 def ensure_directories() -> None:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    KEY_DIR.mkdir(parents=True, exist_ok=True)
+    if os.getenv("VERCEL"):  # read-only filesystem; nothing is written there
+        return
+    for directory in (DATA_DIR, KEY_DIR):
+        try:
+            directory.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:  # read-only deploy filesystem: not fatal
+            print(f"[config] could not create {directory}: {exc}")
 
 
 ensure_directories()

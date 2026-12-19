@@ -8,7 +8,7 @@ from functools import lru_cache
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import padding, rsa
 
-from .config import PRIVATE_KEY_PATH
+from .config import read_private_key_bytes
 
 
 # The license signature covers EXACTLY these keys (compact JSON, sorted keys).
@@ -33,7 +33,9 @@ def _canonicalize(payload: dict) -> bytes:
 
 @lru_cache(maxsize=1)
 def load_private_key() -> rsa.RSAPrivateKey:
-    data = PRIVATE_KEY_PATH.read_bytes()
+    data = read_private_key_bytes()
+    if data is None:
+        raise RuntimeError("license signing key is not configured (PRIVATE_KEY_PEM or PRIVATE_KEY_PATH)")
     return serialization.load_pem_private_key(data, password=None)  # type: ignore[return-value]
 
 

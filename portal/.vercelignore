@@ -1,0 +1,13 @@
+# Never upload local secrets, keys, user data or build leftovers to Vercel.
+backend/.env
+backend/keys/
+backend/data/
+backend/downloads/
+*.pem
+.env
+.env.*
+!.env.example
+**/__pycache__/
+frontend/node_modules/
+frontend/dist/
+frontend/.vercel/

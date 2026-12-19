@@ -1,0 +1,10 @@
+# Python dependencies of the portal backend when deployed on Vercel (api/index.py).
+# Only what portal/backend imports; local tooling lives in backend/requirements.txt.
+fastapi==0.111.1
+pydantic==2.10.3
+email-validator==2.3.0
+pymongo==4.6.1
+dnspython==2.8.0
+certifi==2026.1.4
+cryptography==43.0.1
+python-dotenv==1.0.0
