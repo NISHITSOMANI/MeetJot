@@ -110,6 +110,7 @@ export default function ActivatedDashboard({
     const [navTarget, setNavTarget] = useState(null); // { meetingId, nonce }
     const [busy, setBusy] = useState({}); // meetingId -> 'reprocess' | 'cancel'
     const [stopping, setStopping] = useState(false);
+    const [ollama, setOllama] = useState(null); // local LLM status from main (ollama_manager.js)
 
     const mountedRef = useRef(true);
     const loadSeqRef = useRef(0);
@@ -536,6 +537,88 @@ export default function ActivatedDashboard({
         );
     };
 
+    useEffect(() => {
+        if (!ipcRenderer) return undefined;
+        const onOllama = (_event, payload) => {
+            if (mountedRef.current) setOllama(payload);
+        };
+        ipcRenderer.on('ollama-status', onOllama);
+        ipcRenderer.invoke('ollama-status').then((s) => {
+            if (mountedRef.current && s) setOllama(s);
+        }).catch(() => { });
+        return () => ipcRenderer.removeListener('ollama-status', onOllama);
+    }, [ipcRenderer]);
+
+    const recheckOllama = () => {
+        ipcRenderer?.invoke('ollama-status', { recheck: true }).then((s) => s && setOllama(s)).catch(() => { });
+    };
+
+    const renderOllamaBanner = () => {
+        const s = ollama?.status;
+        if (!s || s === 'ready' || s === 'unknown') return null;
+        const basic = 'Until then MeetJot uses basic rule-based extraction, which finds fewer tasks and decisions.';
+        let title;
+        let body;
+        let actions = null;
+        if (s === 'not_installed') {
+            title = 'Install Ollama for full AI extraction';
+            body = `MeetJot's AI runs locally through Ollama (free). After you install it, MeetJot downloads its AI model (${ollama.model}, about 2 GB) automatically. ${basic}`;
+            actions = (
+                <>
+                    <button onClick={() => window.open(ollama.downloadUrl, '_blank')} className="px-3 py-2 text-sm rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 flex items-center gap-1">
+                        <Zap className="h-4 w-4" /> Install Ollama
+                    </button>
+                    <button onClick={recheckOllama} className="px-3 py-2 text-sm rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 flex items-center gap-1">
+                        <RefreshCw className="h-4 w-4" /> Check again
+                    </button>
+                </>
+            );
+        } else if (s === 'not_running') {
+            title = 'Ollama is not running';
+            body = `Start Ollama from the Start menu so MeetJot can use its local AI. ${basic}`;
+            actions = (
+                <button onClick={recheckOllama} className="px-3 py-2 text-sm rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 flex items-center gap-1">
+                    <RefreshCw className="h-4 w-4" /> Check again
+                </button>
+            );
+        } else if (s === 'model_missing' || s === 'pulling') {
+            const pct = ollama.progress ?? 0;
+            title = `Downloading the AI model (${ollama.model})`;
+            body = (
+                <span className="block">
+                    <span className="block mb-2">{pct}% · about 2 GB, one time only. You can keep using MeetJot meanwhile.</span>
+                    <span className="block w-full max-w-md bg-indigo-100 rounded-full h-2 overflow-hidden">
+                        <span className="block h-full bg-indigo-600 rounded-full transition-all duration-500" style={{ width: `${pct}%` }} />
+                    </span>
+                </span>
+            );
+        } else if (s === 'error') {
+            title = 'AI model download failed';
+            body = `${ollama.error || 'Unknown error.'} ${basic}`;
+            actions = (
+                <button onClick={() => ipcRenderer?.invoke('ollama-retry-download').then((st) => st && setOllama(st)).catch(() => { })} className="px-3 py-2 text-sm rounded-lg bg-white border border-indigo-300 text-indigo-800 hover:bg-indigo-100 flex items-center gap-1">
+                    <RotateCcw className="h-4 w-4" /> Retry download
+                </button>
+            );
+        } else {
+            return null;
+        }
+        return (
+            <div className="mb-6 rounded-xl border border-indigo-200 bg-indigo-50 p-4 flex items-start justify-between gap-4">
+                <div className="flex items-start gap-3 min-w-0">
+                    {s === 'pulling' || s === 'model_missing'
+                        ? <Loader2 className="h-5 w-5 text-indigo-600 mt-0.5 flex-shrink-0 animate-spin" />
+                        : <Zap className="h-5 w-5 text-indigo-600 mt-0.5 flex-shrink-0" />}
+                    <div className="min-w-0">
+                        <p className="font-medium text-indigo-900">{title}</p>
+                        <div className="text-sm text-indigo-800">{body}</div>
+                    </div>
+                </div>
+                {actions && <div className="flex gap-2 flex-shrink-0">{actions}</div>}
+            </div>
+        );
+    };
+
     const renderLicenseBanner = () => {
         if (entitled) return null;
         return (
@@ -834,6 +917,7 @@ export default function ActivatedDashboard({
             <div className={`flex-1 transition-all duration-300 ${sidebarExpanded ? 'ml-64' : 'ml-20'}`}>
                 <div className="p-8 max-w-7xl mx-auto">
                     {renderLicenseBanner()}
+                    {renderOllamaBanner()}
                     {renderProcessingBanner()}
                     {renderContent()}
                 </div>

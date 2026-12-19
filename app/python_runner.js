@@ -13,7 +13,16 @@ const { spawn, execFile } = require('child_process');
 const path = require('path');
 const fs = require('fs');
 
+// Development: the repository root. Installed app (asar disabled): __dirname is
+// <install>/resources/app, so this is <install>/resources, which holds modules/,
+// models/ and python/ laid out like the repository (see app/package.json build).
 const REPO_ROOT = path.resolve(__dirname, '..');
+
+// Python runtime shipped inside the installer (scripts/build_installer.py).
+const BUNDLED_PYTHON = process.platform === 'win32'
+    ? path.join(REPO_ROOT, 'python', 'python.exe')
+    : path.join(REPO_ROOT, 'python', 'bin', 'python3');
+const IS_BUNDLED_RUNTIME = fs.existsSync(BUNDLED_PYTHON);
 
 let cachedPython = null;
 
@@ -22,6 +31,7 @@ function resolvePython() {
 
     const candidates = [];
     if (process.env.PYTHON_BIN) candidates.push(process.env.PYTHON_BIN);
+    if (IS_BUNDLED_RUNTIME) candidates.push(BUNDLED_PYTHON);
     if (process.platform === 'win32') {
         candidates.push(path.join(REPO_ROOT, '.venv', 'Scripts', 'python.exe'));
         candidates.push(path.join(__dirname, '.venv', 'Scripts', 'python.exe'));
@@ -45,13 +55,23 @@ function resolvePython() {
 }
 
 function pythonEnv(extra = {}) {
-    return {
+    const env = {
         ...process.env,
         PYTHONIOENCODING: 'utf-8',
         PYTHONUTF8: '1',
         PYTHONUNBUFFERED: '1',
         ...extra,
     };
+    if (IS_BUNDLED_RUNTIME) {
+        // Installed app: use only the bundled interpreter's packages, never the
+        // user's own Python setup, and never trust a development license key.
+        env.MEETJOT_PACKAGED = '1';
+        env.PYTHONNOUSERSITE = '1';
+        delete env.PYTHONPATH;
+        delete env.PYTHONHOME;
+        delete env.MEETJOT_LICENSE_PUBLIC_KEY_PATH;
+    }
+    return env;
 }
 
 /** Kill a child and all of its descendants (Windows needs taskkill /T). */
@@ -261,6 +281,7 @@ async function checkPythonEnvironment() {
 
 module.exports = {
     REPO_ROOT,
+    IS_BUNDLED_RUNTIME,
     resolvePython,
     pythonEnv,
     runPython,

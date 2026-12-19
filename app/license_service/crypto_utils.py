@@ -15,13 +15,13 @@ from cryptography.hazmat.primitives.asymmetric import padding, rsa
 # This key is used to verify signatures from the Portal Backend.
 # It is embedded directly to prevent file tampering or missing file issues.
 PUBLIC_KEY_PEM = b"""-----BEGIN PUBLIC KEY-----
-MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtjMFrKsCyBBo6auK2XRH
-iBMGVJwMIyQuuQIM188vHyFtsdwvmcbEz2GMaMBuKGGcIr9+MOCz3eq7crzzPyUP
-W8R6TqeSbtkr27PP1kneFuxNf++n+kJP3+NRYZVnNZKgFjJ+ymS2HQonA/jn07dW
-p69XXvRvOelpsjZm/Xp29B9wqh/vb2WDaSMflRenO3Wb2Df1jp+ItQtM8d237sGc
-mClZTcZnoXrXCqdQv7Qv8vLhgXW0KAt8qj0IMtOA2J+7K4umyDAPDKLiTJvHPC85
-TF2QLX89Fmbip1HwcyrG6QBSFU3KajJ+qTr2L72TaAwdQj++3nDpFHmnP0adrKfO
-qQIDAQAB
+MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA8FKisxdxBVr3VxUIkEK4
+iNPNIbZxiKyY2QQUKl/ae6IQP94k/dRxkTseuOd2KNicGVoV7fpsIfDa7hpotmih
+m3IKOgkHedpysT+ZQR2AeozTlmjO2EQnBTszC8UFNoIhNfuW8AR8hWiFZ+LTP+IM
+z05rKcHAf/ml8pqAKaZLvaJcBf6rPEtpdRaayuXv8vcpgerAmFIhbXJmfqqqAz0P
+XWJkVq4lqjC+iEtGD3+N/0H8K83yp+WvgWSscbgYM7lgskKLbQ0xVyILeumZICjv
+Nqsw6zYgOfv6p7mCr1eXG/kq/8oyO+fUd76OqcQmr8FvjaRRJK24aYWAM+LAbkLD
+WQIDAQAB
 -----END PUBLIC KEY-----"""
 
 
@@ -68,7 +68,7 @@ def _dev_public_key_path() -> str | None:
     service), so it cannot be used to forge licenses for an installed app.
     """
     path = os.getenv(DEV_PUBLIC_KEY_ENV, "").strip()
-    if not path or getattr(sys, "frozen", False):
+    if not path or getattr(sys, "frozen", False) or os.getenv("MEETJOT_PACKAGED") == "1":
         return None
     return path
 

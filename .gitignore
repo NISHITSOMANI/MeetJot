@@ -117,3 +117,9 @@ modules/AI-agents/listener_agent/listener_metrics.json
 
 # Legacy speech model (not used by the current faster-whisper pipeline)
 modules/AI-agents/listener_agent/vosk-model-*/
+
+# Vercel CLI project links
+.vercel
+
+# Installer build (scripts/build_installer.py)
+app/build-config.json

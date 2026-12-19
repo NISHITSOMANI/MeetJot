@@ -10,7 +10,7 @@ SERVICE_HOST = os.getenv("LOCAL_LICENSE_HOST", "127.0.0.1")
 SERVICE_PORT = int(os.getenv("LOCAL_LICENSE_PORT", "12100"))
 
 # Backend Portal URL (used only for background license renewal)
-PORTAL_BACKEND_URL = os.getenv("PORTAL_BACKEND_URL", "https://meetjot.onrender.com")
+PORTAL_BACKEND_URL = os.getenv("PORTAL_BACKEND_URL", "https://meet-jot.vercel.app/api")
 
 BASE_DIR = Path(__file__).resolve().parent
 # Directory for service state such as last_run.dat (clock-rollback detection).

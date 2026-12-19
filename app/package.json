@@ -22,16 +22,22 @@
     "files": [
       "main.js",
       "process_recording.js",
+      "python_runner.js",
+      "ollama_manager.js",
       "package.json",
+      "build-config.json",
+      "license_service/**/*",
+      "jira_service/**/*",
+      "calendar_service/**/*",
+      "payload_converter/**/*",
+      "database/**/*",
       "node_modules/**/*",
-      "!frontend/build/**/*",
-      "!assets/**/*"
+      "!**/__pycache__/**",
+      "!**/*.pyc",
+      "!license_service/data/**",
+      "!license_service/keys/**"
     ],
     "extraResources": [
-      {
-        "from": "backend/bin/meetjot-backend-service.exe",
-        "to": "backend/meetjot-backend-service.exe"
-      },
       {
         "from": "frontend/build",
         "to": "backend/static"
@@ -42,10 +48,39 @@
         "filter": [
           "**/*"
         ]
+      },
+      {
+        "from": "../modules",
+        "to": "modules",
+        "filter": [
+          "**/*",
+          "!**/__pycache__/**",
+          "!**/*.pyc",
+          "!**/tests/**",
+          "!**/bin/**",
+          "!**/*.md",
+          "!**/SAMPLE_OUTPUT.json",
+          "!**/requirements.txt"
+        ]
+      },
+      {
+        "from": "../models/faster-whisper-small.en",
+        "to": "models/faster-whisper-small.en"
+      },
+      {
+        "from": "../build/python-runtime/python",
+        "to": "python"
       }
     ],
     "win": {
-      "target": "nsis",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
       "icon": "assets/icon.ico"
     },
     "nsis": {
@@ -54,12 +89,14 @@
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "MeetJot",
-      "deleteAppDataOnUninstall": true,
+      "deleteAppDataOnUninstall": false,
       "runAfterFinish": true,
       "installerIcon": "assets/icon.ico",
       "uninstallerIcon": "assets/icon.ico",
-      "installerHeaderIcon": "assets/icon.ico"
-    }
+      "installerHeaderIcon": "assets/icon.ico",
+      "artifactName": "MeetJot-Setup.${ext}"
+    },
+    "asar": false
   },
   "devDependencies": {
     "electron": "^28.0.0",

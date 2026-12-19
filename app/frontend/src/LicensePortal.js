@@ -933,7 +933,7 @@ export default function LicensePortal() {
                             <div className="flex items-center justify-between mb-3">
                                 <label className="block text-sm font-semibold text-blue-100">Jira Domain</label>
                                 <a
-                                    href="#"
+                                    href="https://support.atlassian.com/organization-administration/docs/manage-an-organization-with-a-domain/"
                                     onClick={(e) => {
                                         e.preventDefault();
                                         const url = 'https://support.atlassian.com/organization-administration/docs/manage-an-organization-with-a-domain/';
@@ -967,7 +967,7 @@ export default function LicensePortal() {
                             <div className="flex items-center justify-between mb-3">
                                 <label className="block text-sm font-semibold text-blue-100">Account Email</label>
                                 <a
-                                    href="#"
+                                    href="https://id.atlassian.com/manage-profile/profile-and-visibility"
                                     onClick={(e) => {
                                         e.preventDefault();
                                         const url = 'https://id.atlassian.com/manage-profile/profile-and-visibility';
@@ -1001,7 +1001,7 @@ export default function LicensePortal() {
                             <div className="flex items-center justify-between mb-3">
                                 <label className="block text-sm font-semibold text-blue-100">API Token</label>
                                 <a
-                                    href="#"
+                                    href="https://id.atlassian.com/manage-profile/security/api-tokens"
                                     onClick={(e) => {
                                         e.preventDefault();
                                         const url = 'https://id.atlassian.com/manage-profile/security/api-tokens';

@@ -6,7 +6,27 @@ const http = require('http');
 const { spawn } = require('child_process');
 const crypto = require('crypto');
 const { PipelineManager, dbCommand } = require('./process_recording');
-const { resolvePython, pythonEnv, runPythonJson, killTree, checkPythonEnvironment } = require('./python_runner');
+const { OllamaManager } = require('./ollama_manager');
+const { resolvePython, pythonEnv, runPythonJson, killTree, checkPythonEnvironment, IS_BUNDLED_RUNTIME } = require('./python_runner');
+
+// One data folder for dev and installed builds: %APPDATA%\meet-jot. The Python side
+// (license service, database, audio output checks) uses the same folder.
+app.setPath('userData', path.join(app.getPath('appData'), 'meet-jot'));
+process.env.MEETJOT_USERDATA_DIR = app.getPath('userData');
+if (app.isPackaged) {
+    // The install folder may be read-only: keep the license service's cache in userData too.
+    process.env.MEETJOT_LICENSE_DATA_DIR = path.join(app.getPath('userData'), 'license_data');
+}
+
+// Settings baked in at build time (scripts/build_installer.py writes build-config.json);
+// app/.env (development) takes precedence.
+const BUILD_CONFIG = (() => {
+    try {
+        return JSON.parse(fs.readFileSync(path.join(__dirname, 'build-config.json'), 'utf8'));
+    } catch (_) {
+        return {};
+    }
+})();
 
 // ---------------------------------------------------------------------------
 // Credential storage
@@ -118,7 +138,7 @@ const SERVICE_TOKEN = crypto.randomBytes(32).toString('hex');
 const CONFIG = {
     URLS: {
         licensing: `http://127.0.0.1:${SERVICE_PORT}/health`,
-        portalApi: process.env.PORTAL_API_URL || 'https://meetjot.onrender.com'
+        portalApi: process.env.PORTAL_API_URL || 'https://meet-jot.vercel.app/api'
     },
     PATHS: {
         icon: app.isPackaged
@@ -133,12 +153,12 @@ const CONFIG = {
 
 const APP_GOOGLE_CREDENTIALS = {
     installed: {
-        client_id: process.env.GOOGLE_CLIENT_ID,
+        client_id: process.env.GOOGLE_CLIENT_ID || BUILD_CONFIG.googleClientId,
         project_id: "meetjot",
         auth_uri: "https://accounts.google.com/o/oauth2/auth",
         token_uri: "https://oauth2.googleapis.com/token",
         auth_provider_x509_cert_url: "https://www.googleapis.com/oauth2/v1/certs",
-        client_secret: process.env.GOOGLE_CLIENT_SECRET,
+        client_secret: process.env.GOOGLE_CLIENT_SECRET || BUILD_CONFIG.googleClientSecret,
         redirect_uris: ["http://localhost"]
     }
 };
@@ -157,12 +177,24 @@ const pipeline = new PipelineManager({
     },
 });
 
+// Local LLM (Ollama): status for the dashboard, starts Ollama and downloads the model when needed
+const ollama = new OllamaManager({
+    log: (msg) => logToFile(msg),
+    emit: (channel, payload) => {
+        if (mainWindow && !mainWindow.isDestroyed()) {
+            try { mainWindow.webContents.send(channel, payload); } catch (_) { /* window closing */ }
+        }
+    },
+});
+
 // --- Path Resolution Helpers ---
 
 function resolveLicenseServiceBinary() {
     const executableName = 'meetjot-backend-service.exe';
 
     if (app.isPackaged) {
+        // Installers built by scripts/build_installer.py ship Python: run the service from source.
+        if (IS_BUNDLED_RUNTIME) return null;
         const prodPath = path.join(process.resourcesPath, 'backend', executableName);
         logToFile(`[Path Check] Checking Prod path: ${prodPath}`);
         if (fs.existsSync(prodPath)) {
@@ -944,6 +976,7 @@ app.on('ready', async () => {
     });
 
     scheduleComplianceCheck();
+    ollama.startWatching();
 });
 
 app.on('before-quit', (event) => {
@@ -960,6 +993,7 @@ app.on('before-quit', (event) => {
 
     logToFile('[app] Before quit - cleaning up processes...');
     pipeline.shutdown();
+    ollama.stop();
     stopLicensingService();
     tray?.destroy();
     tray = undefined;
@@ -1120,6 +1154,18 @@ ipcMain.on('save-meeting-session', () => {
 
 // --- Meetings ---
 
+ipcMain.handle('ollama-status', async (_event, { recheck = false } = {}) => {
+    if (recheck || ollama.getState().status === 'unknown') {
+        try { return await ollama.check(); } catch (_) { /* fall through */ }
+    }
+    return ollama.getState();
+});
+
+ipcMain.handle('ollama-retry-download', async () => {
+    ollama.pull();
+    return ollama.getState();
+});
+
 ipcMain.handle('get-all-meetings', async () => {
     const res = await dbCommand({ cmd: 'list' }, logToFile);
     if (!res || res.success === false) {
@@ -1243,7 +1289,9 @@ function getGoogleCalendarCredentials() {
     return {
         success: false,
         code: 'NOT_CONFIGURED',
-        error: 'Google Calendar is not configured: set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in app/.env (dev) and restart MeetJot.',
+        error: app.isPackaged
+            ? 'Google Calendar is not available in this build (it was built without a Google OAuth client).'
+            : 'Google Calendar is not configured: set GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in app/.env (dev) and restart MeetJot.',
     };
 }
 

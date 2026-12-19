@@ -52,6 +52,8 @@ COMPONENT_WEIGHTS: Dict[str, int] = {
 STRONG_COMPONENTS = ("system_uuid", "disk_serial", "mac_address", "os_install_id")
 
 _SUBPROCESS_TIMEOUT = 20
+# The single PowerShell CIM query takes 5-12 s on a normal machine and more on a busy one.
+_CIM_TIMEOUT = 60
 _CREATE_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
 # Raw values that mean "could not be read" (old fallbacks) or are well-known
@@ -118,13 +120,14 @@ def _run_command(command: list[str]) -> Optional[str]:
     return lines[-1] if lines else None
 
 
-def _run_command_lines(command: list[str]) -> list[str]:
+def _run_command_lines(command: list[str], timeout: float = _SUBPROCESS_TIMEOUT) -> list[str]:
     try:
         output = subprocess.check_output(  # type: ignore[call-overload]
             command,
+            stdin=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
             text=True,
-            timeout=_SUBPROCESS_TIMEOUT,
+            timeout=timeout,
             creationflags=_CREATE_NO_WINDOW,
         )
     except (subprocess.CalledProcessError, subprocess.TimeoutExpired, FileNotFoundError, OSError):
@@ -167,7 +170,8 @@ def _query_windows_cim() -> Dict[str, object]:
     if not exe:
         return {}
     lines = _run_command_lines(
-        [exe, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", _PS_SCRIPT]
+        [exe, "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", _PS_SCRIPT],
+        timeout=_CIM_TIMEOUT,
     )
     for line in reversed(lines):
         if line.startswith("{"):
@@ -298,7 +302,11 @@ def _collect_raw() -> Dict[str, object]:
             raw["system"] = system
             raw["hostname"] = platform.node() or ""
             raw["getnode"] = _getnode_mac()
-            _raw_cache = raw
+            # Do not keep a failed read (e.g. the hardware query timed out on a busy
+            # machine): the next call retries instead of reporting "unknown" until restart.
+            if system != "Windows" or any(raw.get(k) for k in ("uuid", "bios", "board", "disks", "macs")):
+                _raw_cache = raw
+            return raw
         return _raw_cache
 
 

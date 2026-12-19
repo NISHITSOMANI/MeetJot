@@ -399,7 +399,7 @@ const ProfileSettings = ({ userConfig, ipcRenderer, status, licenseGate }) => {
                                 <label className="block text-sm font-medium text-gray-700">Jira Domain</label>
                                 {editMode && (
                                     <a
-                                        href="#"
+                                        href="https://support.atlassian.com/organization-administration/docs/manage-an-organization-with-a-domain/"
                                         onClick={(e) => {
                                             e.preventDefault();
                                             ipcRenderer?.send('open-external-url', 'https://support.atlassian.com/organization-administration/docs/manage-an-organization-with-a-domain/');
@@ -436,7 +436,7 @@ const ProfileSettings = ({ userConfig, ipcRenderer, status, licenseGate }) => {
                                 <div className="flex items-center gap-2">
                                     {editMode && (
                                         <a
-                                            href="#"
+                                            href="https://id.atlassian.com/manage-profile/security/api-tokens"
                                             onClick={(e) => {
                                                 e.preventDefault();
                                                 ipcRenderer?.send('open-external-url', 'https://id.atlassian.com/manage-profile/security/api-tokens');
